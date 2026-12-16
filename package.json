@@ -1,6 +1,6 @@
 {
   "name": "persian-date-kit",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Production-ready Persian (Jalali) / Gregorian date pickers for React with Gregorian Date values, standalone inline/popover time picker (wheel/dropdown), and RTL-first UI.",
   "keywords": [
     "react",

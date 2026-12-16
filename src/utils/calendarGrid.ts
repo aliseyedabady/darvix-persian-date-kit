@@ -1,6 +1,9 @@
-import { fromJalaliParts, toJalaliParts, type JalaliParts } from '../adapters/dayjsAdapter'
-
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+import {
+  fromJalaliParts,
+  getJalaliMonthDayCount,
+  toJalaliParts,
+  type JalaliParts,
+} from '../adapters/dayjsAdapter'
 
 function utcDayStamp(d: Date) {
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
@@ -61,10 +64,7 @@ function addJalaliMonthsParts(
 }
 
 export function getJalaliMonthLength(jy: number, jm: number): number {
-  const start = fromJalaliParts({ jy, jm, jd: 1 })
-  const next = addJalaliMonthsParts({ jy, jm }, 1)
-  const nextStart = fromJalaliParts({ jy: next.jy, jm: next.jm, jd: 1 })
-  return Math.round((utcDayStamp(nextStart) - utcDayStamp(start)) / MS_PER_DAY)
+  return getJalaliMonthDayCount(jy, jm)
 }
 
 export function addJalaliMonths(date: Date, deltaMonths: number): Date {

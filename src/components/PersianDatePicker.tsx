@@ -24,6 +24,7 @@ import { fromJalaliParts, toJalaliParts } from "../adapters/dayjsAdapter";
 import { toPersianDigits } from "../utils/digits";
 import { usePopoverPosition } from "../utils/usePopoverPosition";
 import { TimePicker } from "./_TimePicker";
+import { YearScroller, buildYearList } from "./_YearScroller";
 import { setTime } from "../utils/timeUtils";
 import type {
   BasePickerProps,
@@ -156,6 +157,7 @@ export function PersianDatePicker(props: PersianDatePickerProps) {
     monthLabels,
     renderMonthLabel,
     persianDigits = false,
+    yearRange,
     trigger,
     prevIcon,
     nextIcon,
@@ -270,10 +272,6 @@ export function PersianDatePicker(props: PersianDatePickerProps) {
     formatValueForDisplay(value)
   );
   const [panel, setPanel] = React.useState<"days" | "years" | "months">("days");
-  const [yearPageStart, setYearPageStart] = React.useState(() => {
-    const jy = getInitialViewMonth(getInitialDate(), calendar).jy;
-    return jy - (jy % 12);
-  });
   const [pendingYear, setPendingYear] = React.useState<number>(
     () => getInitialViewMonth(getInitialDate(), calendar).jy
   );
@@ -290,7 +288,6 @@ export function PersianDatePicker(props: PersianDatePickerProps) {
     setFocusedDate(anchorDate);
     const jy = getInitialViewMonth(anchorDate, calendar).jy;
     setPendingYear(jy);
-    setYearPageStart(jy - (jy % 12));
   }, [value, formatValueForDisplay, multiple, calendar]);
 
   // Close on outside click (SSR-safe because effect only runs on client).
@@ -389,7 +386,6 @@ export function PersianDatePicker(props: PersianDatePickerProps) {
     setPanel("days");
     const jy = getInitialViewMonth(anchor, calendar).jy;
     setPendingYear(jy);
-    setYearPageStart(jy - (jy % 12));
   }
 
   function closeCalendar() {
@@ -680,12 +676,38 @@ export function PersianDatePicker(props: PersianDatePickerProps) {
     return true;
   }
 
+  function calendarYearOf(date: Date): number {
+    if (isGregorian) return date.getFullYear();
+    return toJalaliParts(date).jy;
+  }
+
+  const yearList = React.useMemo(() => {
+    return buildYearList({
+      centerYear: pendingYear,
+      years: yearRange?.years,
+      minYear: yearRange?.min,
+      maxYear: yearRange?.max,
+      pad: yearRange?.pad,
+      boundMin: minDate ? calendarYearOf(minDate) : undefined,
+      boundMax: maxDate ? calendarYearOf(maxDate) : undefined,
+    });
+    // calendarYearOf depends on isGregorian which tracks calendar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    pendingYear,
+    minDate,
+    maxDate,
+    isGregorian,
+    yearRange?.years,
+    yearRange?.min,
+    yearRange?.max,
+    yearRange?.pad,
+  ]);
+
   function toggleMonthYearPanel() {
     if (panel === "days") {
       setPanel("years");
-      const baseJy = viewMonth.jy;
-      setPendingYear(baseJy);
-      setYearPageStart(baseJy - (baseJy % 12));
+      setPendingYear(viewMonth.jy);
     } else {
       setPanel("days");
     }
@@ -694,6 +716,12 @@ export function PersianDatePicker(props: PersianDatePickerProps) {
   function selectYear(jy: number) {
     setPendingYear(jy);
     setPanel("months");
+  }
+
+  function shiftPendingYear(delta: number) {
+    const next = pendingYear + delta;
+    if (!rangeIntersectsPickerLimits(getRangeForYear(next))) return;
+    setPendingYear(next);
   }
 
   function selectMonth(jm: number) {
@@ -734,40 +762,38 @@ export function PersianDatePicker(props: PersianDatePickerProps) {
       className="dvx-pdp__calendar"
       onKeyDown={onCalendarKeyDown}
     >
-      <div className={cx("dvx-pdp__header", classes?.header)}>
-        <button
-          type="button"
-          className={cx("dvx-pdp__nav", classes?.navButton)}
-          onClick={
-            panel === "days"
-              ? goPrevMonth
-              : () => setYearPageStart((s) => s - 12)
-          }
-          aria-label="Previous month"
-        >
-          {prevIcon ?? "‹"}
-        </button>
-        <button
-          type="button"
-          className={cx("dvx-pdp__monthLabel", classes?.monthLabel)}
-          onClick={toggleMonthYearPanel}
-          aria-label="Choose month and year"
-        >
-          {panel === "days" ? monthLabel : formatNum(pendingYear)}
-        </button>
-        <button
-          type="button"
-          className={cx("dvx-pdp__nav", classes?.navButton)}
-          onClick={
-            panel === "days"
-              ? goNextMonth
-              : () => setYearPageStart((s) => s + 12)
-          }
-          aria-label="Next month"
-        >
-          {nextIcon ?? "›"}
-        </button>
-      </div>
+      {panel === "years" ? null : (
+        <div className={cx("dvx-pdp__header", classes?.header)}>
+          <button
+            type="button"
+            className={cx("dvx-pdp__nav", classes?.navButton)}
+            onClick={
+              panel === "days" ? goPrevMonth : () => shiftPendingYear(-1)
+            }
+            aria-label={panel === "days" ? "Previous month" : "Previous year"}
+          >
+            {prevIcon ?? "‹"}
+          </button>
+          <button
+            type="button"
+            className={cx("dvx-pdp__monthLabel", classes?.monthLabel)}
+            onClick={toggleMonthYearPanel}
+            aria-label="Choose month and year"
+          >
+            {panel === "days" ? monthLabel : formatNum(pendingYear)}
+          </button>
+          <button
+            type="button"
+            className={cx("dvx-pdp__nav", classes?.navButton)}
+            onClick={
+              panel === "days" ? goNextMonth : () => shiftPendingYear(1)
+            }
+            aria-label={panel === "days" ? "Next month" : "Next year"}
+          >
+            {nextIcon ?? "›"}
+          </button>
+        </div>
+      )}
 
       {panel === "days" ? (
         <>
@@ -879,29 +905,17 @@ export function PersianDatePicker(props: PersianDatePickerProps) {
         </>
       ) : panel === "years" ? (
         <div className="dvx-pdp__panel">
-          <div className="dvx-pdp__panelGrid">
-            {Array.from({ length: 12 }).map((_, i) => {
-              const jy = yearPageStart + i;
-              const enabled = rangeIntersectsPickerLimits(
-                getRangeForYear(jy)
-              );
-              const isActive = jy === viewMonth.jy;
-              return (
-                <button
-                  key={jy}
-                  type="button"
-                  className={cx(
-                    "dvx-pdp__cell",
-                    isActive && "dvx-pdp__cell--active"
-                  )}
-                  disabled={!enabled}
-                  onClick={() => selectYear(jy)}
-                >
-                  {formatNum(jy)}
-                </button>
-              );
-            })}
-          </div>
+          <YearScroller
+            years={yearList}
+            value={pendingYear}
+            onSelect={selectYear}
+            isYearEnabled={(jy) =>
+              rangeIntersectsPickerLimits(getRangeForYear(jy))
+            }
+            formatYear={formatNum}
+            disabled={disabled}
+            columns={yearRange?.columns ?? 3}
+          />
         </div>
       ) : (
         <div className="dvx-pdp__panel">

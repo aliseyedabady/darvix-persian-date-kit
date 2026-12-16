@@ -243,6 +243,59 @@
   padding: 2px 0 0;
 }
 
+.dvx-pdp__yearPanel {
+  width: 100%;
+}
+
+.dvx-pdp__yearScroller {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  border: 1px solid var(--dvx-pdp-border);
+  background: var(--dvx-pdp-bg);
+  padding: 4px;
+  scrollbar-width: thin;
+}
+
+.dvx-pdp__yearItem {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--dvx-pdp-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dvx-pdp__yearItem:hover:not(:disabled) {
+  background: var(--dvx-pdp-dayHover);
+}
+
+.dvx-pdp__yearItem:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dvx-pdp__yearItem--active {
+  background: var(--dvx-pdp-accent);
+  color: var(--dvx-pdp-accentFg);
+  font-weight: 600;
+}
+
+.dvx-pdp__yearItem--active:hover:not(:disabled) {
+  background: var(--dvx-pdp-accent);
+  color: var(--dvx-pdp-accentFg);
+}
+
 .dvx-pdp__panelGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

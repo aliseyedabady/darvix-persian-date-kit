@@ -40,6 +40,34 @@ export type PopoverConfig = {
 export type CalendarSystem = 'jalali' | 'gregorian'
 
 /**
+ * Controls which years appear in the year panel (active calendar years).
+ *
+ * Precedence:
+ * 1. `years` — explicit list
+ * 2. `min` / `max` — inclusive range
+ * 3. `pad` around the focused year (default `80`) when min/max omitted
+ *
+ * Results are still clamped by `minDate` / `maxDate` when those props are set.
+ */
+export type YearRangeConfig = {
+  /** Explicit years to show (e.g. `[1400, 1401, 1402]`). */
+  years?: number[]
+  /** Inclusive minimum year. */
+  min?: number
+  /** Inclusive maximum year. */
+  max?: number
+  /**
+   * When `min`/`max`/`years` are omitted, show `center ± pad` years.
+   * Default: `80`.
+   */
+  pad?: number
+  /**
+   * Number of columns in the year grid. Default: `3`.
+   */
+  columns?: number
+}
+
+/**
  * Common props shared between date picker components.
  */
 export type BasePickerProps = {
@@ -51,6 +79,11 @@ export type BasePickerProps = {
    * Maximum selectable date (Gregorian).
    */
   maxDate?: Date
+  /**
+   * Which years appear in the year picker panel.
+   * Years are in the active `calendar` system (Jalali or Gregorian).
+   */
+  yearRange?: YearRangeConfig
   /**
    * Disable the picker.
    */

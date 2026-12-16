@@ -96,7 +96,7 @@ export function usePopoverPosition<
       return popRect.width + gutter <= mainAxisSpace(p);
     }
 
-    let nextPlacement: PopoverPlacement =
+    const nextPlacement: PopoverPlacement =
       placements.find(fits) ??
       placements.reduce(
         (best, p) => (mainAxisSpace(p) > mainAxisSpace(best) ? p : best),

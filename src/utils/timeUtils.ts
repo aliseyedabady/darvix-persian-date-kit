@@ -57,9 +57,9 @@ export function normalizeTime(
   minute: number,
   second?: number
 ): { hour: number; minute: number; second: number } {
-  let normalizedHour = Math.max(0, Math.min(23, Math.floor(hour)))
-  let normalizedMinute = Math.max(0, Math.min(59, Math.floor(minute)))
-  let normalizedSecond = second !== undefined ? Math.max(0, Math.min(59, Math.floor(second))) : 0
+  const normalizedHour = Math.max(0, Math.min(23, Math.floor(hour)))
+  const normalizedMinute = Math.max(0, Math.min(59, Math.floor(minute)))
+  const normalizedSecond = second !== undefined ? Math.max(0, Math.min(59, Math.floor(second))) : 0
 
   return {
     hour: normalizedHour,

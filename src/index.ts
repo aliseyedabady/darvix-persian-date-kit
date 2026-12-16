@@ -12,10 +12,14 @@ export type {
   BasePickerProps,
   BasePickerClasses,
   CalendarSystem,
+  YearRangeConfig,
   TimePickerConfig,
   TimePickerVariant,
   TimePickerClasses,
 } from './types/shared'
+
+export { buildYearList } from './components/_YearScroller'
+export type { BuildYearListOptions } from './components/_YearScroller'
 
 export type { JalaliParts, FormatJalaliOptions } from './adapters/dayjsAdapter'
 export {
